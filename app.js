@@ -1,7 +1,7 @@
 $(function() {
     let totalSaldo = 0;
 
-    // 1. Memanggil data profil dari users.json menggunakan AJAX
+    // 1. Memuat profil pengguna dari data/users.json via AJAX
     $.ajax({
         url: 'data/users.json',
         method: 'GET',
@@ -10,24 +10,23 @@ $(function() {
         $('#nama-user').text(data.nama);
         $('#lokasi-user').text(data.lokasi);
     }).fail(function() {
-        console.log("Gagal memuat users.json");
+        console.log("Gagal memuat data/users.json");
     });
 
-    // 2. Memanggil data transaksi awal dari products.json menggunakan AJAX
+    // 2. Memuat data transaksi awal dari data/product.json via AJAX
     $.ajax({
-        url: 'data/products.json',
+        url: 'data/product.json',
         method: 'GET',
         dataType: 'json'
     }).done(function(data) {
-        // Melakukan looping (iterasi) untuk setiap data transaksi awal
         $.each(data, function(index, item) {
             tambahTransaksiKeDOM(item.jenis, item.keterangan, item.nominal);
         });
     }).fail(function() {
-        console.log("Gagal memuat products.json");
+        console.log("Gagal memuat data/product.json");
     });
 
-    // 3. Event Handler untuk Form Transaksi Baru
+    // 3. Event submit form transaksi baru
     $('#formKeuangan').on('submit', function(e) {
         e.preventDefault(); 
         
@@ -36,7 +35,6 @@ $(function() {
         let nominal = parseInt($('#inputNominal').val());
         let adaError = false;
 
-        // Validasi
         if (keterangan === "") {
             $('#errorKeterangan').show();
             adaError = true;
@@ -51,7 +49,6 @@ $(function() {
             $('#errorNominal').hide();
         }
 
-        // Jika form valid, tambahkan transaksi
         if (!adaError) {
             tambahTransaksiKeDOM(jenis, keterangan, nominal);
             this.reset();
@@ -59,7 +56,7 @@ $(function() {
         }
     });
 
-    // 4. Fungsi Reusable untuk Manipulasi DOM
+    // 4. Fungsi manipulasi DOM untuk merender riwayat dan menghitung saldo
     function tambahTransaksiKeDOM(jenis, keterangan, nominal) {
         let elemenList = '';
 
@@ -81,10 +78,7 @@ $(function() {
             `;
         }
 
-        // Update teks total saldo
         $('#text-saldo').text(totalSaldo.toLocaleString('id-ID'));
-        
-        // Sisipkan ke baris paling atas di list (.prepend)
         $('#listRiwayat').prepend(elemenList);
     }
 });
